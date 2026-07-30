@@ -16,8 +16,8 @@ command palette, extensions, terminal, git, or settings.
 - Each `.enc` note is an **AES-256-GCM** authenticated container. Because GCM
   decryption needs only the key + IV + tag, opening/saving notes reuses the
   cached key — scrypt does **not** run again per file.
-- The container format is byte-compatible with the sibling VSCode `encnote`
-  extension (`ENCNT1`), so files interoperate between the two.
+- The container format is `ENCNT1` — magic + version + scrypt params + salt +
+  IV + GCM tag + ciphertext — so any tool implementing it can read these files.
 
 Container layout and rationale: see [`src-tauri/src/crypto.rs`](src-tauri/src/crypto.rs).
 
@@ -44,8 +44,9 @@ This launches the native window (unsigned — no code-signing needed for local u
 
 ## Verify the crypto (recommended first step)
 
-The Rust unit tests include a fixture produced by the VSCode extension's own
-`crypto.js`. If they pass, the two implementations are byte-compatible:
+The Rust unit tests include a fixture produced by an independent Node `crypto`
+implementation of the same container. If they pass, the Rust reader matches the
+format exactly:
 
 ```bash
 cd app/src-tauri

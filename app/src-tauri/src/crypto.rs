@@ -1,4 +1,4 @@
-//! EncNote container format (byte-compatible with the VSCode `encnote` extension).
+//! `ENCNT1` container format.
 //!
 //! Layout (all multi-byte integers big-endian):
 //!
@@ -264,8 +264,8 @@ pub fn decrypt_with_password(data: &[u8], password: &str) -> Result<Decrypted, C
 mod tests {
     use super::*;
 
-    // Fixture produced by the VSCode `encnote` extension's own crypto.js.
-    // If this decrypts, the Rust format is byte-compatible with the extension.
+    // Fixture produced by an independent Node `crypto` implementation of this
+    // container. If it decrypts, the Rust reader matches the format exactly.
     const NODE_FIXTURE: &[u8] = include_bytes!("../tests/fixtures/node-encrypted.enc");
     const FIXTURE_PW: &str = "test-password-123";
     const FIXTURE_CONTENT: &str = "# Hello\nSecret notes. café ☕ — unicode ok\n";
