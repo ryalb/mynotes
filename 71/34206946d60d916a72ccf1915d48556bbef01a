@@ -1,0 +1,33 @@
+app/bun.lock
+  s_ed4f8ad6179e10::t_dea052b6bd43b1 1-181
+app/src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml
+  s_ed4f8ad6179e10::t_14a2b8e7128673 1-5
+app/src-tauri/icons/android/values/ic_launcher_background.xml
+  s_ed4f8ad6179e10::t_755e06d770e4a8 1-4
+package-lock.json
+  s_68c7888b12ccf8::t_c64a715bcf874d 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "7134206946d60d916a72ccf1915d48556bbef01a",
+  "prompts": {},
+  "sessions": {
+    "s_68c7888b12ccf8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "ad177fd9-9c5a-4395-9ed5-7e8936f855be",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Ryan Leite Albuquerque <ryan_albuquerque@apple.com>"
+    },
+    "s_ed4f8ad6179e10": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "80ed9063-8a80-4136-8bfb-7b9a5763352e",
+        "model": "claude-opus-4-8"
+      },
+      "human_author": "Ryan Leite Albuquerque <ryan_albuquerque@apple.com>"
+    }
+  }
+}
