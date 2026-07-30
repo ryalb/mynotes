@@ -1,0 +1,143 @@
+{
+  "name": "encnote",
+  "displayName": "EncNote — Password-Encrypted Files",
+  "description": "Edit password-encrypted files (.enc) in their native editor. Decrypts on open, re-encrypts on save. Encrypt any text file from the explorer.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "encryption",
+    "aes",
+    "password",
+    "secure",
+    "notes"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onFileSystem:encnote",
+    "onCustomEditor:encnote.vaultEditor"
+  ],
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "encnote.vaultEditor",
+        "displayName": "Encrypted File",
+        "selector": [
+          {
+            "filenamePattern": "*.enc"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "encnote.encryptFile",
+        "title": "EncNote: Encrypt File",
+        "category": "EncNote"
+      },
+      {
+        "command": "encnote.decryptFile",
+        "title": "EncNote: Decrypt File to Disk",
+        "category": "EncNote"
+      },
+      {
+        "command": "encnote.openEncrypted",
+        "title": "EncNote: Open Encrypted File",
+        "category": "EncNote"
+      },
+      {
+        "command": "encnote.changePassword",
+        "title": "EncNote: Change Password",
+        "category": "EncNote"
+      },
+      {
+        "command": "encnote.newNote",
+        "title": "EncNote: New Encrypted Note",
+        "category": "EncNote"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "encnote.encryptFile",
+          "when": "!explorerResourceIsFolder && resourceExtname != .enc",
+          "group": "encnote@1"
+        },
+        {
+          "command": "encnote.openEncrypted",
+          "when": "resourceExtname == .enc",
+          "group": "encnote@1"
+        },
+        {
+          "command": "encnote.decryptFile",
+          "when": "resourceExtname == .enc",
+          "group": "encnote@2"
+        },
+        {
+          "command": "encnote.changePassword",
+          "when": "resourceExtname == .enc",
+          "group": "encnote@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "encnote.encryptFile",
+          "when": "false"
+        },
+        {
+          "command": "encnote.decryptFile",
+          "when": "false"
+        },
+        {
+          "command": "encnote.openEncrypted",
+          "when": "false"
+        },
+        {
+          "command": "encnote.changePassword",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "EncNote",
+      "properties": {
+        "encnote.scryptCost": {
+          "type": "number",
+          "default": 32768,
+          "enum": [
+            16384,
+            32768,
+            65536,
+            131072
+          ],
+          "markdownDescription": "scrypt CPU/memory cost parameter `N` used for password-based key derivation. Higher is more resistant to brute force but slower to open/save. Must be a power of two."
+        },
+        "encnote.rememberPasswordForSession": {
+          "type": "boolean",
+          "default": true,
+          "description": "Cache the derived key in memory while the file stays open so saving does not prompt for the password again. The key is never written to disk and is cleared when the editor closes or the window reloads."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test:crypto": "node --test out/test/crypto.test.js",
+    "pretest": "npm run compile",
+    "test": "npm run test:crypto",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

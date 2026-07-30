@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureNotes</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Lock screen -->
+    <section id="lock" class="lock" data-tauri-drag-region>
+      <div class="lock-card">
+        <h1>🔒 SecureNotes</h1>
+        <p class="muted">Open an encrypted notes folder.</p>
+
+        <button id="choose-folder" class="btn">Choose folder…</button>
+        <div id="folder-path" class="folder-path" hidden></div>
+
+        <form id="unlock-form" hidden>
+          <label id="pw-label" for="pw">Password</label>
+          <input id="pw" type="password" autocomplete="off" spellcheck="false" />
+          <div id="pw-confirm-row" hidden>
+            <label for="pw2">Confirm password</label>
+            <input id="pw2" type="password" autocomplete="off" spellcheck="false" />
+          </div>
+          <button id="unlock-btn" class="btn primary" type="submit">Unlock</button>
+        </form>
+
+        <div id="lock-error" class="error" hidden></div>
+      </div>
+    </section>
+
+    <!-- Editor -->
+    <section id="app" class="app" hidden>
+      <header class="topbar" data-tauri-drag-region>
+        <span id="vault-name" class="vault-name" data-tauri-drag-region></span>
+        <div class="spacer" data-tauri-drag-region></div>
+        <select id="theme-select" class="theme-select" title="Theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="nord">Nord</option>
+          <option value="gruvbox">Gruvbox</option>
+          <option value="solarized">Solarized</option>
+        </select>
+        <button id="preview-toggle" class="btn small icon-btn" title="Toggle Markdown preview" aria-label="Toggle Markdown preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button id="zoom-out" class="btn small icon-btn" title="Zoom out (⌘−)" aria-label="Zoom out">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button id="zoom-in" class="btn small icon-btn" title="Zoom in (⌘+)" aria-label="Zoom in">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+        </button>
+        <button id="new-note" class="btn small icon-btn" title="New note" aria-label="New note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        </button>
+        <button id="new-folder" class="btn small icon-btn" title="New folder" aria-label="New folder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        </button>
+        <button id="refresh-tree" class="btn small icon-btn" title="Refresh file tree" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        </button>
+        <button id="change-password" class="btn small icon-btn" title="Change vault password" aria-label="Change vault password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+        </button>
+        <button id="lock-vault" class="btn small icon-btn" title="Lock vault" aria-label="Lock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </button>
+      </header>
+      <div class="body">
+        <aside id="tree" class="tree"></aside>
+        <main id="editor-host" class="editor-host">
+          <div id="empty-state" class="empty-state">Select a note to edit.</div>
+          <div id="editor" class="editor"></div>
+          <div id="preview" class="preview markdown-body" hidden></div>
+        </main>
+      </div>
+      <footer class="footer">
+        <span id="footer-file" class="footer-file"></span>
+        <span class="spacer"></span>
+        <label class="footer-autolock">Auto-lock
+          <select id="autolock-select" class="footer-select">
+            <option value="0">Off</option>
+            <option value="60000">1 min</option>
+            <option value="300000">5 min</option>
+            <option value="900000">15 min</option>
+            <option value="1800000">30 min</option>
+          </select>
+        </label>
+        <span id="save-status" class="save-status"></span>
+      </footer>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

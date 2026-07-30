@@ -1,0 +1,93 @@
+# SecureNotes (Tauri)
+
+A minimal macOS desktop app: open a folder of password-encrypted notes, edit
+them in the **Monaco editor** (the editor extracted from VSCode), and every save
+re-encrypts the file back to disk. Nothing else from VSCode is present — no
+command palette, extensions, terminal, git, or settings.
+
+## How it works
+
+- A **folder = a vault**. The first time you open a folder you set a password;
+  a hidden `.encvault` sentinel file is written (an encrypted marker).
+- On unlock, the password is run through **scrypt once** to derive a 32-byte key.
+  That key stays in the Rust backend's memory (zeroized on lock/quit) — the
+  plaintext password/key never reach the web layer, and plaintext is never
+  written to disk.
+- Each `.enc` note is an **AES-256-GCM** authenticated container. Because GCM
+  decryption needs only the key + IV + tag, opening/saving notes reuses the
+  cached key — scrypt does **not** run again per file.
+- The container format is byte-compatible with the sibling VSCode `encnote`
+  extension (`ENCNT1`), so files interoperate between the two.
+
+Container layout and rationale: see [`src-tauri/src/crypto.rs`](src-tauri/src/crypto.rs).
+
+## Prerequisites
+
+- [Bun](https://bun.sh) (package manager + script runner; this repo uses it)
+- Rust (stable) + Cargo
+- Xcode Command Line Tools (`xcode-select --install`)
+- Tauri CLI is installed locally via `devDependencies`.
+
+> **crates.io access:** the Rust build downloads crates. If `crates.io` is
+> blocked on your network, point Cargo at your internal mirror in
+> `~/.cargo/config.toml` before building.
+
+## Run (development)
+
+```bash
+cd app
+bun install
+bun run tauri dev
+```
+
+This launches the native window (unsigned — no code-signing needed for local use).
+
+## Verify the crypto (recommended first step)
+
+The Rust unit tests include a fixture produced by the VSCode extension's own
+`crypto.js`. If they pass, the two implementations are byte-compatible:
+
+```bash
+cd app/src-tauri
+cargo test
+```
+
+Expected: `decrypts_extension_fixture`, `wrong_password_is_rejected`,
+`round_trip_with_cached_key`, `empty_content_round_trips` all pass.
+
+## Build a .app bundle
+
+```bash
+cd app
+bun run tauri icon src-tauri/icons/icon.png   # regenerate full icon set (once)
+bun run tauri build
+```
+
+The `.app` / `.dmg` land in `src-tauri/target/release/bundle/`. For personal use
+you can run it unsigned (right-click → Open, or
+`xattr -dr com.apple.quarantine SecureNotes.app`). Signing + notarization are
+only needed to distribute to other Macs.
+
+## Security features
+
+- **Auto-lock on idle** — the vault re-locks after a configurable idle timeout
+  (Off / 1 / 5 / 15 / 30 min, selectable in the footer; default 5 min). Any
+  unsaved note is saved first so nothing is lost.
+- **Change password** — the key icon in the toolbar re-keys the vault: it derives
+  a new key from a fresh salt and re-encrypts every note (and the sentinel).
+- **Unsaved-changes guard** — closing the window (red button) or quitting (⌘Q) is
+  blocked in Rust while the open note has unsaved edits; you get a Save / Discard /
+  Cancel prompt. The frontend mirrors its dirty flag to the backend so the guard
+  works even for app-level quit.
+
+## Prototype limitations / next steps
+
+- **Change-password is not transactional.** It decrypts all notes up front (so a
+  bad file aborts before any write), but if a write fails partway the vault can be
+  left mixed-key. Fine for local single-user use; a journal/rollback would harden it.
+- The Monaco bundle ships all language grammars (~3 MB). Trim by importing only
+  `editor.api` if size matters.
+- Production **CSP** is currently `null` for a frictionless prototype; tighten it
+  before distribution.
+- Deleting the hidden `.encvault` sentinel makes the vault unrecoverable — it
+  holds the salt the key is derived from. It's hidden from the UI on purpose.
