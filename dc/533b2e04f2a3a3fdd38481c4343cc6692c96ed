@@ -1,0 +1,23 @@
+app/README.md
+  s_957cd047d65b26::t_1b7b7fb8be808a 47-49
+  s_957cd047d65b26::t_ca06722d177634 19-20
+app/src-tauri/src/crypto.rs
+  s_957cd047d65b26::t_56533b06301465 267-268
+  s_957cd047d65b26::t_c7c5c53e87a22e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "dc533b2e04f2a3a3fdd38481c4343cc6692c96ed",
+  "prompts": {},
+  "sessions": {
+    "s_957cd047d65b26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7dde4d73-b2b8-46e1-a6d7-d092f4fcafab",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Ryan Leite Albuquerque <ryan_albuquerque@apple.com>"
+    }
+  }
+}
