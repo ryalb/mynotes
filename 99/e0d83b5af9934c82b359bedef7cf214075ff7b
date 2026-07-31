@@ -1,0 +1,31 @@
+.github/workflows/release.yml
+  s_9a6f537368a65b::t_dec3e3f4d4e91c 53-57
+  s_9a6f537368a65b::t_8f84e5bc907c08 1-52,58-83
+README.md
+  s_9a6f537368a65b::t_3f5d62c29fd1a0 65,70-93
+  s_1bfbaaa6eb6b93::t_e1b60c3801f874 94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.18",
+  "base_commit_sha": "99e0d83b5af9934c82b359bedef7cf214075ff7b",
+  "prompts": {},
+  "sessions": {
+    "s_1bfbaaa6eb6b93": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4bb37bd7-8585-4d9f-838e-b2b1ccebc5e3",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Ryan Leite Albuquerque <ryan_albuquerque@apple.com>"
+    },
+    "s_9a6f537368a65b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3ead42c2-80fd-4fac-b7fc-a2f6f15185cd",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Ryan Leite Albuquerque <ryan_albuquerque@apple.com>"
+    }
+  }
+}
