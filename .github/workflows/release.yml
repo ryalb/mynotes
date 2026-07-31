@@ -22,11 +22,15 @@ jobs:
       TAG: ${{ inputs.tag || github.ref_name }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.tag || github.ref_name }}
 
+      # Pinned to match mise.toml. Left unpinned, setup-bun tracks "latest",
+      # so an upstream bun release could change the build under us.
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
 
       # Both arches so `--target universal-apple-darwin` can lipo them together.
       - uses: dtolnay/rust-toolchain@stable
@@ -37,7 +41,17 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
-      - run: bun install --frozen-lockfile
+      # Echo versions first: a bare "exit code 1" from install is otherwise
+      # undiagnosable without admin log access.
+      - name: Tool versions
+        run: |
+          echo "bun  $(bun --version)"
+          echo "node $(node --version)"
+          rustc --version
+          cargo --version
+
+      - name: Install frontend dependencies
+        run: bun install --frozen-lockfile --verbose
 
       # The vault format is the whole point of the app — never ship a build
       # whose crypto tests don't pass.
