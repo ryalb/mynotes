@@ -23,10 +23,28 @@ Container layout and rationale: see [`src-tauri/src/crypto.rs`](src-tauri/src/cr
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) (package manager + script runner; this repo uses it)
-- Rust (stable) + Cargo
+Tool versions are pinned in [`mise.toml`](mise.toml) and managed by
+[mise](https://mise.jdx.dev). With mise installed and activated:
+
+```bash
+mise install     # provisions bun, node and the stable rust toolchain
+```
+
+That covers:
+
+- **Bun** — package manager + script runner (this repo uses it)
+- **Node** — `scripts/copy-icons.mjs` runs under plain node, not bun
+- **Rust** (stable) + Cargo — the Tauri backend. Pinning stable here means an
+  ambient `rustup default nightly` can't leak into the build.
+
+Not managed by mise, install once yourself:
+
 - Xcode Command Line Tools (`xcode-select --install`)
-- Tauri CLI is installed locally via `devDependencies`.
+- Tauri CLI — installed locally via `devDependencies`
+
+> **Blocked upstreams:** if `nodejs.org` / `static.rust-lang.org` are unreachable
+> on your network, `mise.toml` has a commented one-liner that points mise and
+> rustup at the internal Artifactory mirrors.
 
 > **crates.io access:** the Rust build downloads crates. If `crates.io` is
 > blocked on your network, point Cargo at your internal mirror in
@@ -35,9 +53,13 @@ Container layout and rationale: see [`src-tauri/src/crypto.rs`](src-tauri/src/cr
 ## Run (development)
 
 ```bash
-bun install
-bun run tauri dev
+mise run install
+mise run dev
 ```
+
+`mise tasks` lists them all — `install`, `dev`, `build`, `test`, `icons`. The
+underlying commands (`bun install`, `bun run tauri dev`, …) still work directly
+if you prefer.
 
 This launches the native window (unsigned — no code-signing needed for local use).
 
@@ -48,8 +70,7 @@ implementation of the same container. If they pass, the Rust reader matches the
 format exactly:
 
 ```bash
-cd src-tauri
-cargo test
+mise run test      # == cd src-tauri && cargo test
 ```
 
 Expected: `decrypts_extension_fixture`, `wrong_password_is_rejected`,
@@ -58,8 +79,8 @@ Expected: `decrypts_extension_fixture`, `wrong_password_is_rejected`,
 ## Build a .app bundle
 
 ```bash
-bun run tauri icon src-tauri/icons/icon.png   # regenerate full icon set (once)
-bun run tauri build
+mise run icons     # regenerate full icon set (once)
+mise run build
 ```
 
 The `.app` lands in `src-tauri/target/release/bundle/macos/`. For personal use

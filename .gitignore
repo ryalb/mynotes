@@ -5,3 +5,7 @@ public/material-icons/
 src-tauri/target/
 src-tauri/gen/
 *.tmp
+
+# mise: per-machine tool/env overrides (mise.toml itself is committed)
+mise.local.toml
+.mise.local.toml
