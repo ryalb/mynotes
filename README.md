@@ -35,7 +35,6 @@ Container layout and rationale: see [`src-tauri/src/crypto.rs`](src-tauri/src/cr
 ## Run (development)
 
 ```bash
-cd app
 bun install
 bun run tauri dev
 ```
@@ -49,7 +48,7 @@ implementation of the same container. If they pass, the Rust reader matches the
 format exactly:
 
 ```bash
-cd app/src-tauri
+cd src-tauri
 cargo test
 ```
 
@@ -59,7 +58,6 @@ Expected: `decrypts_extension_fixture`, `wrong_password_is_rejected`,
 ## Build a .app bundle
 
 ```bash
-cd app
 bun run tauri icon src-tauri/icons/icon.png   # regenerate full icon set (once)
 bun run tauri build
 ```
