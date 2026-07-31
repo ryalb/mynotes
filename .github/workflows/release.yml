@@ -45,13 +45,26 @@ jobs:
       # undiagnosable without admin log access.
       - name: Tool versions
         run: |
-          echo "bun  $(bun --version)"
-          echo "node $(node --version)"
+          echo "runner  $(uname -m) $(sw_vers -productVersion)"
+          echo "bun     $(bun --version)"
+          echo "node    $(node --version)"
           rustc --version
           cargo --version
 
+      # Raw job logs require repo admin to download, but check-run annotations
+      # are public. On failure, re-emit the log tail as an annotation so the
+      # actual error is visible without admin rights. Remove once this is green.
       - name: Install frontend dependencies
-        run: bun install --frozen-lockfile --verbose
+        run: |
+          set -o pipefail
+          if bun install --frozen-lockfile --verbose 2>&1 | tee /tmp/install.log; then
+            exit 0
+          fi
+          msg=$(tail -c 3000 /tmp/install.log \
+            | sed -e 's/%/%25/g' -e 's/\r/%0D/g' \
+            | awk '{printf "%s%%0A", $0}')
+          echo "::error title=bun install --frozen-lockfile failed::$msg"
+          exit 1
 
       # The vault format is the whole point of the app — never ship a build
       # whose crypto tests don't pass.
