@@ -41,6 +41,15 @@ jobs:
         with:
           workspaces: src-tauri -> target
 
+      # Keyed on bun.lock — this repo uses the text lockfile, not the legacy
+      # binary bun.lockb, so hashing '**/bun.lockb' would match nothing.
+      - name: Cache bun's package cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: ${{ runner.os }}-bun-${{ hashFiles('bun.lock') }}
+          restore-keys: ${{ runner.os }}-bun-
+
       # Echo versions first: a bare "exit code 1" from install is otherwise
       # undiagnosable without admin log access.
       - name: Tool versions
@@ -51,19 +60,31 @@ jobs:
           rustc --version
           cargo --version
 
-      # Raw job logs require repo admin to download, but check-run annotations
-      # are public. On failure, re-emit the log tail as an annotation so the
-      # actual error is visible without admin rights. Remove once this is green.
+      # Every tarball failed with FailedToOpenSocket / ConnectionRefused after
+      # bun had already exhausted its own 5 retries per package. bun opens 48
+      # sockets concurrently by default; macOS runners ship a low file-descriptor
+      # limit, which makes socket creation itself fail. So raise the limit and
+      # step the concurrency down rather than retrying at the same setting.
+      #
+      # Raw job logs need repo admin to download, but check-run annotations are
+      # public, so re-emit the log tail as an ::error:: on final failure.
       - name: Install frontend dependencies
         run: |
           set -o pipefail
-          if bun install --frozen-lockfile --verbose 2>&1 | tee /tmp/install.log; then
-            exit 0
-          fi
+          ulimit -n 8192 2>/dev/null || echo "note: could not raise fd limit"
+          echo "fd limit: $(ulimit -n)"
+          for n in 8 4 2; do
+            echo "== bun install --network-concurrency=$n =="
+            if bun install --frozen-lockfile --network-concurrency="$n" 2>&1 | tee /tmp/install.log; then
+              exit 0
+            fi
+            echo "concurrency=$n failed; backing off 20s"
+            sleep 20
+          done
           msg=$(tail -c 3000 /tmp/install.log \
             | sed -e 's/%/%25/g' -e 's/\r/%0D/g' \
             | awk '{printf "%s%%0A", $0}')
-          echo "::error title=bun install --frozen-lockfile failed::$msg"
+          echo "::error title=bun install failed at every concurrency level::$msg"
           exit 1
 
       # The vault format is the whole point of the app — never ship a build
