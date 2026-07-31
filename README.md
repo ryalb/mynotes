@@ -62,10 +62,35 @@ bun run tauri icon src-tauri/icons/icon.png   # regenerate full icon set (once)
 bun run tauri build
 ```
 
-The `.app` / `.dmg` land in `src-tauri/target/release/bundle/`. For personal use
+The `.app` lands in `src-tauri/target/release/bundle/macos/`. For personal use
 you can run it unsigned (right-click → Open, or
 `xattr -dr com.apple.quarantine SecureNotes.app`). Signing + notarization are
 only needed to distribute to other Macs.
+
+Add `--bundles app,dmg` for a `.dmg` as well. That step drives Finder over
+AppleScript, so it fails with a `-10004` privilege violation in sandboxed or
+SSH shells — plain `tauri build` avoids it, which is why `dmg` is not in
+`tauri.conf.json`.
+
+## Publish a GitHub release
+
+[`.github/workflows/release.yml`](.github/workflows/release.yml) builds a
+universal (Apple Silicon + Intel) bundle and drafts a release:
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+It runs `cargo test` first and refuses to ship if the crypto tests fail, then
+attaches `SecureNotes_<version>_universal.dmg` and a `ditto`-zipped `.app`. The
+release is created as a **draft** — review the assets, then publish it manually.
+
+To rebuild an existing tag, run the workflow from the Actions tab and pass the
+tag name. Builds are unsigned, so downloaders need the `xattr -dr` step above;
+adding signing means an Apple Developer ID plus `APPLE_CERTIFICATE`,
+`APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`, `APPLE_ID`,
+`APPLE_PASSWORD` and `APPLE_TEAM_ID` repo secrets.
 
 ## Security features
 

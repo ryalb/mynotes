@@ -1,0 +1,83 @@
+name: Release
+
+# Tag-driven: `git tag v0.1.0 && git push origin v0.1.0` builds and drafts a release.
+# workflow_dispatch lets you re-run against an existing tag without re-tagging.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-latest
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      # Both arches so `--target universal-apple-darwin` can lipo them together.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - run: bun install --frozen-lockfile
+
+      # The vault format is the whole point of the app — never ship a build
+      # whose crypto tests don't pass.
+      - name: Verify crypto
+        working-directory: src-tauri
+        run: cargo test
+
+      - uses: tauri-apps/tauri-action@v0
+        id: tauri
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          # tauri.conf.json ships `targets: "app"` so local/sandboxed builds stay
+          # fast and don't need Finder automation (bundle_dmg.sh drives Finder via
+          # AppleScript and dies with -10004 where that's restricted). CI has a
+          # real session, so ask for the .dmg here instead.
+          args: --target universal-apple-darwin --bundles app,dmg
+          tagName: ${{ env.TAG }}
+          releaseName: SecureNotes ${{ env.TAG }}
+          releaseDraft: true
+          releaseBody: |
+            Unsigned universal macOS build (Apple Silicon + Intel).
+
+            Because it is neither signed nor notarized, macOS quarantines it on
+            download and will claim it is "damaged". Clear the flag after moving
+            it to /Applications:
+
+            ```bash
+            xattr -dr com.apple.quarantine /Applications/SecureNotes.app
+            ```
+
+      # tauri-action uploads the .dmg but not the .app, since a .app is a
+      # directory. ditto (not `zip`) is what preserves bundle symlinks.
+      - name: Zip the .app bundle
+        run: |
+          ditto -c -k --keepParent \
+            "src-tauri/target/universal-apple-darwin/release/bundle/macos/SecureNotes.app" \
+            "SecureNotes-${TAG}-universal.app.zip"
+
+      - name: Attach the zip to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" "SecureNotes-${TAG}-universal.app.zip" --clobber
